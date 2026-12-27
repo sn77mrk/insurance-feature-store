@@ -1,5 +1,7 @@
 # insurance-feature-store
 
+[![ci](https://github.com/sn77mrk/insurance-feature-store/actions/workflows/ci.yml/badge.svg)](https://github.com/sn77mrk/insurance-feature-store/actions/workflows/ci.yml)
+
 A small, complete feature-store workflow for a motor-insurance **claim-frequency** model, built on [Feast](https://feast.dev):
 
 1. synthetic policyholder data with a known data-generating process,
@@ -10,6 +12,16 @@ A small, complete feature-store workflow for a motor-insurance **claim-frequency
 6. monitoring: **PSI**, null rates and **online/offline skew** checks.
 
 Everything runs locally and on synthetic data; no insurer data is involved.
+
+## Results at a glance
+
+| Question | Result |
+|---|---|
+| What does a wrong join cost? | features taken 3 months too late show D² = **0.455**; honest point-in-time features give **0.023**. The leak looks like a 20 times better model |
+| Do online and offline features agree? | 0 mismatches for 200 customers and 6 features |
+| Is an injected shift noticed? | age +12 years: PSI 1.72; 30% missing mileage: seen in the null rate, not in PSI (0.0002) |
+
+![Predicted and observed claim frequency](results/calibration.png)
 
 ## Why a feature store for insurance
 
@@ -29,9 +41,9 @@ insfs/          data.py      synthetic customers, snapshots and claim events, la
                 training.py  dataset builder, Poisson GLM with exposure, deviance, decile calibration table
                 serving.py   FastAPI app: GET /health, POST /score
                 monitor.py   psi(), drift_report(), skew_report()
-scripts/        run_pipeline.py (end-to-end run and report), publish_to_github.sh
+scripts/        run_pipeline.py (end-to-end run and report)
 tests/          21 tests
-ci/ci.yml       copy to .github/workflows/ (publish_to_github.sh does it)
+.github/     CI: tests and a quick run on every push
 ```
 
 ### Data
